@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oppo 六月月会 — 任务看板</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;min-height:100vh}
+.top{background:#fff;border-bottom:1px solid #E8ECF0;padding:14px 24px;position:sticky;top:0;z-index:10}
+.top-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.top-title{font-size:16px;font-weight:600;color:#1F4E79}
+.top-meta{font-size:12px;color:#999;margin-top:2px}
+.legend{display:flex;gap:14px;font-size:12px;color:#666}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot-v{width:7px;height:7px;border-radius:50%;background:#1E8449;display:inline-block}
+.dot-p{width:7px;height:7px;border-radius:50%;background:#1A5276;display:inline-block}
+.filters{background:#fff;border-bottom:1px solid #E8ECF0;padding:10px 24px;position:sticky;top:57px;z-index:9;overflow-x:auto}
+.filters-inner{max-width:1200px;margin:0 auto;display:flex;gap:6px;align-items:center;min-width:max-content}
+.filter-label{font-size:12px;color:#999;margin-right:2px;white-space:nowrap}
+.tag{font-size:12px;padding:4px 14px;border-radius:20px;border:1px solid #DDE1E7;background:#fff;color:#666;cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap}
+.tag:hover{border-color:#1F4E79;color:#1F4E79}
+.tag.active{background:#1F4E79;color:#fff;border-color:#1F4E79}
+.main{max-width:1200px;margin:0 auto;padding:20px 24px}
+.section{margin-bottom:20px}
+.sec-header{display:flex;align-items:center;padding:7px 16px;border-radius:8px;margin-bottom:10px;border-left:4px solid}
+.sec-label{font-size:13px;font-weight:600}
+.sec-count{font-size:11px;opacity:.65;margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #E8ECF0;border-radius:12px;padding:14px;border-left-width:4px;border-left-style:solid;transition:box-shadow .15s}
+.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.card.hidden{display:none}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.name{font-size:13px;font-weight:600;color:#1A3A5C}
+.role{font-size:11px;color:#888;margin-top:1px}
+.pill{font-size:11px;padding:2px 9px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-weight:500}
+.tasks{list-style:none}
+.tasks li{font-size:12px;color:#555;padding:4px 0;border-bottom:1px solid #F2F4F7;display:flex;gap:6px;align-items:flex-start;line-height:1.6}
+.tasks li:last-child{border-bottom:none}
+.bullet{flex-shrink:0;margin-top:7px;width:4px;height:4px;border-radius:50%;display:inline-block}
+.empty{text-align:center;padding:48px;color:#BBB;font-size:14px;display:none}
+@media(max-width:640px){.main,.top,.filters{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-inner">
+    <div>
+      <div class="top-title">📋 Oppo 六月月会 — 人员任务看板</div>
+      <div class="top-meta">会议日期：2026年6月13日 · 点击标签按人筛选</div>
+    </div>
+    <div class="legend">
+      <span><span class="dot-v"></span>确认时限</span>
+      <span><span class="dot-p"></span>持续推进</span>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="filters-inner">
+    <span class="filter-label">筛选：</span>
+    <span class="tag active" data-id="all">全部</span>
+    <span class="tag" data-id="bingbing">冰冰</span>
+    <span class="tag" data-id="miao">米苗</span>
+    <span class="tag" data-id="sophia">Sophia（小潘）</span>
+    <span class="tag" data-id="peng">彭主管</span>
+    <span class="tag" data-id="xiaoli">小李（店长）</span>
+    <span class="tag" data-id="yang">杨经理</span>
+    <span class="tag" data-id="xiaozheng">小郑</span>
+    <span class="tag" data-id="zhuzong">朱总</span>
+    <span class="tag" data-id="all_staff">全体员工</span>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+<div class="empty" id="empty">该人员暂无任务记录</div>
+
+<script>
+const S=[
+  {label:"🔴 本周必须完成",color:"#C0392B",bg:"#FEF5F5",ab:"#FADBD8",at:"#922B21",items:[
+    {ids:["all_staff"],name:"全体员工",role:"月度申报",deadline:"本周内",v:true,tasks:["各部门负责人完成职责梳理初稿提交审核","每人准备「一页纸」下月3件事（结论前置）","飞书打卡，Sophia+彭主管汇总督办"]},
+    {ids:["sophia","peng"],name:"Sophia（小潘）+ 彭主管",role:"岗位职责",deadline:"本周内",v:true,tasks:["共同完成工作描述/工作分析初稿","一页纸门店职责框架确定"]},
+  ]},
+  {label:"🟠 下周内完成",color:"#D35400",bg:"#FEF6EE",ab:"#FAD7A0",at:"#935116",items:[
+    {ids:["all_staff"],name:"全体员工",role:"职责传达",deadline:"下周内",v:true,tasks:["审核通过后职责分工书面传达至每位员工","组织培训，确保员工理解并掌握职责"]},
+  ]},
+  {label:"🟡 两周内完成",color:"#B7770D",bg:"#FEFBEE",ab:"#FAE29F",at:"#7D5A0A",items:[
+    {ids:["peng"],name:"彭主管",role:"制度起草",deadline:"两周内",v:true,tasks:["完成员工福利制度与奖惩制度初稿","征求员工意见"]},
+  ]},
+  {label:"🟢 一个月内完成",color:"#1E8449",bg:"#F2FAF5",ab:"#A9DFBF",at:"#145A32",items:[
+    {ids:["yang","xiaozheng"],name:"杨经理 + 小郑",role:"菜品研发/工厂",deadline:"一个月内",v:true,tasks:["协作完成≥3款菜品开发与优化","鸡胸肉慢烤工艺改善","核算太阳蛋成本（人工+设备）","酱料包装调整500g/600g","拆丝机处理鸡丝，扩展素肉丸等单品","净菜处理拍照记录统一上传","南瓜汤制作事项推进","与小郭合作"]},
+    {ids:["miao"],name:"米苗",role:"工厂工艺/净菜资质",deadline:"一个月内",v:true,tasks:["重制工厂蔬菜工艺标准（净菜标准/碱性水清洗）","工厂净菜资质办理推进"]},
+    {ids:["bingbing"],name:"冰冰",role:"品质管理",deadline:"本月内",v:true,tasks:["建立品质问题→解决标准流程（牛肉变质等案例）","与米苗启动品质管理专项"]},
+    {ids:["sophia"],name:"Sophia（小潘）",role:"考勤协助",deadline:"本月内",v:true,tasks:["协助彭主管审核飞书考勤使用情况"]},
+    {ids:["peng"],name:"彭主管",role:"考勤/企业版",deadline:"本月内",v:true,tasks:["负责飞书考勤管理，与相关人员充分沟通","按需购买飞书企业版"]},
+    {ids:["zhuzong"],name:"朱总",role:"工厂协调",deadline:"本月内",v:true,tasks:["安排2名员工协助杨经理/小郑处理工厂蔬菜事务（计时制）"]},
+    {ids:["peng"],name:"彭主管",role:"制度发布",deadline:"一个月内",v:true,tasks:["根据员工反馈修订福利/奖惩制度，正式发布实施"]},
+  ]},
+  {label:"🔷 两个月内完成",color:"#6C3483",bg:"#F5EEF8",ab:"#D7BDE2",at:"#4A235A",items:[
+    {ids:["bingbing"],name:"冰冰",role:"业务合作/数据",deadline:"两个月内",v:true,tasks:["推进润园四季合作（推新品制度与标准）","菜品利润贡献率计算（下月度经营报告需求）"]},
+  ]},
+  {label:"🔵 持续推进",color:"#1A5276",bg:"#EEF4FB",ab:"#AED6F1",at:"#1A5276",items:[
+    {ids:["bingbing"],name:"冰冰",role:"会议推进/AI",deadline:"持续",v:false,tasks:["围绕会议把控轻重缓急，推进落实","AI agent学习推进（品质/数据方向）","日本品质会议候选"]},
+    {ids:["miao"],name:"米苗",role:"品质管理/AI",deadline:"持续",v:false,tasks:["与冰冰协作推进品质管理专项","AI agent学习推进","日本品质会议候选"]},
+    {ids:["sophia"],name:"Sophia（小潘）",role:"门店运营/宣传/信息",deadline:"持续",v:false,tasks:["收银系统管理与维护","门店宣传（线上/线下渠道）","门店陈列管理","飞书菜品上新自动推送机制搭建","持续完善月总结与职责分工","AI agent学习推进（飞书信息管理/机器人推送）","日本品质会议候选"]},
+    {ids:["peng"],name:"彭主管",role:"招聘协助",deadline:"持续",v:false,tasks:["临时协助小李进行运营员工招聘"]},
+    {ids:["xiaoli"],name:"小李（店长）",role:"门店管理/招聘/数据",deadline:"每周/每月",v:true,tasks:["负责运营员工招聘，主动与上级沟通","门店现场管理，严格执行红线规定","每周门店卫生/服务质量检查整改","废弃率分析管控，确定前三重点物品（飞书排名）","每月组织员工培训（服务技巧/食品安全）","每月员工评价考核，制定个性化发展计划"]},
+    {ids:["all_staff"],name:"全体员工",role:"月度闭环",deadline:"每月",v:true,tasks:["每月底飞书打卡督办（Sophia+彭主管汇总）","月会回顾上月完成情况","未完成按奖惩制度执行"]},
+  ]},
+];
+
+function ini(n){return n.replace(/（.*）/,"").replace(/\s*[+＋].*/,"").trim().slice(-1);}
+
+const main=document.getElementById("main");
+const empty=document.getElementById("empty");
+
+S.forEach(sec=>{
+  const div=document.createElement("div");div.className="section";
+  const h=document.createElement("div");h.className="sec-header";
+  h.style.cssText=`background:${sec.bg};border-left-color:${sec.color}`;
+  h.innerHTML=`<span class="sec-label" style="color:${sec.color}">${sec.label}</span><span class="sec-count" style="color:${sec.color}">${sec.items.length}项</span>`;
+  div.appendChild(h);
+  const g=document.createElement("div");g.className="cards";
+  sec.items.forEach(item=>{
+    const c=document.createElement("div");
+    c.className="card";
+    c.dataset.ids=item.ids.join(",");
+    c.style.borderLeftColor=sec.color;
+    const pc=item.v?"#1E8449":"#1A5276";
+    const pb=item.v?"#E9F7EF":"#EBF5FB";
+    const icon=item.v?"✓":"↻";
+    c.innerHTML=`
+      <div class="card-head">
+        <div class="avatar" style="background:${sec.ab};color:${sec.at}">${ini(item.name)}</div>
+        <div><div class="name">${item.name}</div><div class="role">${item.role}</div></div>
+      </div>
+      <span class="pill" style="background:${pb};color:${pc}">${icon} ${item.deadline}</span>
+      <ul class="tasks">${item.tasks.map(t=>`<li><span class="bullet" style="background:${sec.color}"></span>${t}</li>`).join("")}</ul>
+    `;
+    g.appendChild(c);
+  });
+  div.appendChild(g);
+  main.appendChild(div);
+});
+
+let active="all";
+document.querySelectorAll(".tag").forEach(t=>{
+  t.addEventListener("click",()=>{
+    active=t.dataset.id;
+    document.querySelectorAll(".tag").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    let any=false;
+    document.querySelectorAll(".card").forEach(c=>{
+      const ids=c.dataset.ids.split(",");
+      const show=active==="all"||ids.includes(active);
+      c.classList.toggle("hidden",!show);
+      if(show)any=true;
+    });
+    document.querySelectorAll(".section").forEach(s=>{
+      const vis=[...s.querySelectorAll(".card")].some(c=>!c.classList.contains("hidden"));
+      s.style.display=vis?"block":"none";
+    });
+    empty.style.display=any?"none":"block";
+  });
+});
+</script>
+</body>
+</html>
